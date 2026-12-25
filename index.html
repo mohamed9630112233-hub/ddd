@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>امتحان شامل (100 سؤال) على المنهج كامل | Hamdi Codes</title>
+    <!-- تحميل خط Cairo من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#0f2557',
+                        secondary: '#1d4ed8',
+                        accent: '#f59e0b',
+                        goldLight: '#fef3c7',
+                        success: '#16a34a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0a192f 0%, #0f2557 45%, #1e3a8a 75%, #0284c7 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover {
+            border-color: #1d4ed8;
+            background-color: #eff6ff;
+        }
+        .option-btn.selected {
+            border-color: #0f2557 !important;
+            background-color: #dbeafe !important;
+            box-shadow: 0 0 0 3px rgba(15, 37, 87, 0.16);
+        }
+        .option-btn.selected .opt-badge {
+            background-color: #0f2557 !important;
+            color: #f59e0b !important;
+            border-color: #0f2557 !important;
+        }
+        /* تخصيص شريط التمرير لشبكة الأسئلة */
+        .custom-scroll::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="text-slate-900 antialiased flex flex-col">
+
+    <!-- الشريط العلوي الثابت -->
+    <header class="bg-primary text-white shadow-xl sticky top-0 z-40 border-b-4 border-accent">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-accent text-primary font-black flex items-center justify-center text-lg shadow-md border-2 border-white/20">
+                    HC
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-black leading-tight text-amber-300">سلسلة Hamdi Codes التعليمية</h1>
+                    <p class="text-xs text-sky-100 font-bold">إعداد الأستاذ / محمد حمدي — <span dir="ltr" class="text-white">01505687418</span></p>
+                </div>
+            </div>
+
+            <!-- إحصائيات الامتحان أثناء الحل -->
+            <div id="examHeaderStats" class="hidden flex items-center gap-2 sm:gap-3">
+                <div class="bg-white/15 backdrop-blur px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-xs sm:text-sm font-bold border border-white/15">
+                    <span>⏱️</span>
+                    <span id="timerDisplay" dir="ltr">00:00</span>
+                </div>
+                <div class="bg-accent text-primary px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black shadow">
+                    المحلول: <span id="answeredCount">0</span> / 100
+                </div>
+            </div>
+        </div>
+        <!-- شريط التقدم -->
+        <div id="progressBarContainer" class="hidden w-full bg-slate-900 h-2.5">
+            <div id="progressBar" class="bg-gradient-to-l from-amber-400 to-yellow-300 h-2.5 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ========================================= -->
+        <!-- 1. شاشة البداية                           -->
+        <!-- ========================================= -->
+        <section id="startScreen" class="fade-in max-w-2xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-2xl border-t-8 border-primary overflow-hidden">
+                <div class="p-6 sm:p-10 text-center">
+                    <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-900 border border-amber-300 font-black px-4 py-1.5 rounded-full text-xs sm:text-sm mb-4">
+                        <span>🏆</span>
+                        <span>سلسلة Hamdi Codes التعليمية — 2026 / 2027 م</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-primary mb-2 leading-snug">
+                        الامتحان التفاعلي الشامل على المنهج كامل (100 سؤال)
+                    </h2>
+                    <p class="text-secondary font-bold text-sm sm:text-base mb-6">
+                        تكنولوجيا المعلومات والاتصالات — الصف الرابع الابتدائي (الترم الأول)
+                    </p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-6 text-xs sm:text-sm font-bold">
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                            <div class="text-xl font-black text-primary">100</div>
+                            <div class="text-slate-600">سؤال شامل</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                            <div class="text-xl font-black text-primary">12</div>
+                            <div class="text-slate-600">درساً كاملاً</div>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                            <div class="text-xl font-black text-amber-700">💡</div>
+                            <div class="text-amber-800">زر تلميح ذكي</div>
+                        </div>
+                        <div class="bg-green-50 border border-green-200 rounded-2xl p-3">
+                            <div class="text-xl font-black text-success">📲</div>
+                            <div class="text-green-800">واتساب فوري</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50 border-r-4 border-primary rounded-2xl p-4 text-right text-xs sm:text-sm font-bold text-slate-800 mb-6 leading-relaxed">
+                        📌 <strong>نظام الامتحان:</strong><br>
+                        • يشمل الامتحان <strong>الوحدتين الأولى والثانية</strong> بالكامل (اختيار من متعدد + صح أو خطأ).<br>
+                        • يوجد زر <strong>"💡 تلميح"</strong> أسفل كل سؤال لمساعدتك على التفكير دون إظهار الإجابة المباشرة.<br>
+                        • يتم حساب الوقت تصاعدياً، ولا يتم كشف التصحيح أثناء الحل، بل تظهر النتيجة الكاملة و<strong>مراجعة الأخطاء</strong> في النهاية فقط.<br>
+                        • بعد التسليم اضغط على زر <strong>"إرسال النتيجة على واتساب أ/ محمد حمدي"</strong> لإرسال تقريرك فوراً.
+                    </div>
+
+                    <!-- حقل إدخال اسم الطالب -->
+                    <div class="text-right mb-6">
+                        <label for="studentNameInput" class="block text-sm sm:text-base font-extrabold text-primary mb-2">
+                            👤 اكتب اسمك بالكامل (مطلوب):
+                        </label>
+                        <input
+                            type="text"
+                            id="studentNameInput"
+                            placeholder="مثال: أحمد محمد علي..."
+                            class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-300 focus:border-primary focus:ring-4 focus:ring-primary/15 outline-none text-base font-bold transition"
+                        >
+                        <p id="nameError" class="hidden text-red-600 text-xs font-bold mt-2">
+                            ⚠️ من فضلك اكتب اسمك بالكامل (3 حروف على الأقل) قبل بدء الامتحان.
+                        </p>
+                    </div>
+
+                    <button
+                        onclick="startExam()"
+                        class="w-full py-4 rounded-2xl bg-primary hover:bg-blue-950 text-amber-300 font-black text-lg sm:text-xl shadow-xl hover:shadow-2xl transform hover:-translate-y-0.5 transition flex items-center justify-center gap-2 border-2 border-accent/60"
+                    >
+                        <span>🚀 ابدأ الامتحان الآن (100 سؤال)</span>
+                    </button>
+
+                    <div class="mt-6 pt-4 border-t border-slate-200 text-xs font-bold text-slate-500">
+                        إعداد الأستاذ / محمد حمدي — واتساب: <span class="text-success font-extrabold" dir="ltr">01505687418</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 2. شاشة الامتحان (سؤال واحد + تنقل سريع)  -->
+        <!-- ========================================= -->
+        <section id="examScreen" class="hidden fade-in">
+            <!-- شريط بيانات الطالب -->
+            <div class="bg-white rounded-2xl px-4 py-3 shadow-sm border border-slate-200 mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div class="text-sm font-extrabold text-primary flex items-center gap-2">
+                    <span>👤 الطالب:</span>
+                    <span id="displayStudentName" class="text-secondary"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="bg-primary text-amber-300 text-xs font-black px-3 py-1 rounded-full">
+                        السؤال <span id="currentQNum">1</span> من 100
+                    </span>
+                    <button
+                        type="button"
+                        onclick="toggleGridPanel()"
+                        class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-extrabold px-3 py-1 rounded-full transition"
+                    >
+                        🔢 قائمة الأسئلة (1-100)
+                    </button>
+                </div>
+            </div>
+
+            <!-- لوحة شبكة أرقام الأسئلة للانتقال السريع -->
+            <div id="questionGridPanel" class="hidden bg-white rounded-2xl p-4 shadow-md border border-slate-200 mb-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-black text-primary">انتقل سريعاً إلى أي سؤال (1 - 100)</h3>
+                    <div class="flex items-center gap-3 text-xs font-bold">
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-primary inline-block"></span> حالي</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-green-600 inline-block"></span> محلول</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> غير محلول</span>
+                    </div>
+                </div>
+                <div id="questionGrid" class="grid grid-cols-10 sm:grid-cols-12 md:grid-cols-20 gap-1.5 max-h-52 overflow-y-auto custom-scroll p-1"></div>
+            </div>
+
+            <!-- بطاقة السؤال الحالي -->
+            <div id="questionCard" class="bg-white rounded-3xl p-5 sm:p-8 shadow-xl border-t-4 border-accent fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span id="qUnitBadge" class="bg-primary text-white text-xs font-extrabold px-3 py-1 rounded-full"></span>
+                    <span id="qLessonBadge" class="bg-sky-50 text-secondary border border-sky-200 text-xs font-bold px-3 py-1 rounded-full"></span>
+                </div>
+
+                <h3 id="qText" class="text-lg sm:text-xl font-black text-slate-900 mb-6 leading-relaxed"></h3>
+
+                <!-- خيارات الإجابة -->
+                <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
+
+                <!-- زر التلميح وصندوق التلميح -->
+                <div class="border-t border-slate-100 pt-4">
+                    <button
+                        type="button"
+                        onclick="toggleHint()"
+                        class="inline-flex items-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-extrabold text-sm px-4 py-2 rounded-2xl transition shadow-sm"
+                    >
+                        <span>💡 تلميح لهذا السؤال</span>
+                    </button>
+                    <div id="hintBox" class="hidden mt-3 bg-amber-50 border-r-4 border-amber-500 text-amber-950 p-3.5 rounded-xl text-sm font-bold leading-relaxed fade-in"></div>
+                </div>
+            </div>
+
+            <!-- أزرار التنقل والتسليم -->
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <button
+                    type="button"
+                    id="prevBtn"
+                    onclick="prevQuestion()"
+                    class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-100 text-primary border-2 border-slate-300 font-extrabold text-sm sm:text-base transition flex items-center gap-2 disabled:opacity-40"
+                >
+                    <span>➡️ السابق</span>
+                </button>
+
+                <button
+                    type="button"
+                    onclick="requestSubmit()"
+                    class="order-3 sm:order-2 w-full sm:w-auto px-7 py-3 rounded-2xl bg-success hover:bg-green-700 text-white font-black text-base shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2"
+                >
+                    <span>✅ إنهاء وتسليم الامتحان</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="nextBtn"
+                    onclick="nextQuestion()"
+                    class="order-2 sm:order-3 px-6 py-3 rounded-2xl bg-primary hover:bg-blue-950 text-amber-300 font-extrabold text-sm sm:text-base shadow-md transition flex items-center gap-2 disabled:opacity-40"
+                >
+                    <span>التالي ⬅️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 3. شاشة النتيجة النهائية ومراجعة الأخطاء  -->
+        <!-- ========================================= -->
+        <section id="resultScreen" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-3xl shadow-2xl border-t-8 border-accent p-6 sm:p-10 text-center">
+                <div class="inline-block bg-primary text-amber-300 font-black px-4 py-1 rounded-full text-xs mb-3">
+                    تقرير النتيجة الرسمية — Hamdi Codes
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-primary mb-2">
+                    أحسنت يا <span id="resStudentName" class="text-secondary"></span>!
+                </h2>
+                <p class="text-slate-600 font-bold text-sm sm:text-base mb-6">
+                    لقد أنهيت الامتحان التفاعلي الشامل على المنهج كامل (100 سؤال)
+                </p>
+
+                <!-- بطاقات النتيجة -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
+                    <div class="bg-blue-50 border-2 border-primary/20 rounded-2xl p-4">
+                        <div class="text-xs font-bold text-slate-600 mb-1">الدرجة النهائية</div>
+                        <div class="text-2xl sm:text-3xl font-black text-primary"><span id="resScore">0</span> / 100</div>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+                        <div class="text-xs font-bold text-amber-800 mb-1">النسبة المئوية</div>
+                        <div class="text-2xl sm:text-3xl font-black text-amber-700" id="resPercent">0%</div>
+                    </div>
+                    <div class="bg-green-50 border-2 border-green-300 rounded-2xl p-4">
+                        <div class="text-xs font-bold text-green-800 mb-1">التقدير العام</div>
+                        <div class="text-xl sm:text-2xl font-black text-success" id="resGrade">—</div>
+                    </div>
+                    <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-4">
+                        <div class="text-xs font-bold text-slate-600 mb-1">الوقت المستغرق</div>
+                        <div class="text-2xl sm:text-3xl font-black text-slate-800" dir="ltr" id="resTime">00:00</div>
+                    </div>
+                </div>
+
+                <!-- أزرار إرسال النتيجة على الواتساب -->
+                <div class="flex flex-col sm:flex-row gap-3 justify-center max-w-xl mx-auto">
+                    <button
+                        onclick="sendToWhatsApp()"
+                        class="flex-1 py-4 px-6 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-black text-base sm:text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-0.5 transition flex items-center justify-center gap-2"
+                    >
+                        <span>📲 إرسال النتيجة على واتساب أ/ محمد حمدي</span>
+                    </button>
+                    <button
+                        onclick="copyResultMessage()"
+                        class="py-4 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-300 font-extrabold text-sm transition flex items-center justify-center gap-2"
+                    >
+                        <span>📋 نسخ الرسالة</span>
+                    </button>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-200 text-xs font-bold text-slate-500">
+                    إعداد الأستاذ / محمد حمدي — واتساب: <span class="text-success font-extrabold" dir="ltr">01505687418</span>
+                </div>
+            </div>
+
+            <!-- قسم مراجعة الأخطاء فقط -->
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b-2 border-slate-100">
+                    <h3 class="text-xl font-black text-primary flex items-center gap-2">
+                        <span>🔍 مراجعة الأخطاء</span>
+                    </h3>
+                    <span id="mistakesCountBadge" class="bg-red-100 text-red-700 border border-red-200 font-extrabold text-xs px-3 py-1 rounded-full"></span>
+                </div>
+                <div id="mistakesContainer" class="space-y-4"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة تأكيد التسليم -->
+    <div id="confirmModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center fade-in">
+            <div class="text-4xl mb-3">📝</div>
+            <h3 class="text-xl font-black text-primary mb-2">تأكيد تسليم الامتحان</h3>
+            <p id="confirmModalText" class="text-sm font-bold text-slate-600 mb-6 leading-relaxed"></p>
+            <div class="flex gap-3">
+                <button onclick="closeConfirmModal()" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold transition">
+                    رجوع للأسئلة
+                </button>
+                <button onclick="finishExam()" class="flex-1 py-3 rounded-xl bg-success hover:bg-green-700 text-white font-extrabold shadow transition">
+                    تأكيد التسليم
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- رسالة تنبيه (Toast) بدلاً من alert -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl z-50 text-sm font-bold flex items-center gap-2 max-w-[90vw] text-center">
+        <span id="toastIcon">✅</span>
+        <span id="toastMsg"></span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // بنك الأسئلة الكامل (100 سؤال بالضبط) — المنهج كامل (الوحدتان 1 و 2)
+        // =========================================================================
+        const rawQuestions = [
+            // ================= الوحدة الأولى: الدرس 1 (أدوات الاستكشافات العلمية) [9 أسئلة] =================
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 1: أدوات الاستكشافات العلمية', type: 'mcq', q: 'يُستخدم جهاز ............... في الكشف عن العملات المعدنية في باطن الأرض بقياس المجال المغناطيسي.', options: ['مقياس المغناطيسية', 'طائرات بدون طيار', 'الأقمار الصناعية', 'الطابعة'], answer: 0, hint: 'اسمه مشتق من كلمة "مغناطيس".' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 1: أدوات الاستكشافات العلمية', type: 'mcq', q: 'يعتمد نظام تحديد المواقع العالمي (GPS) على ............... لتحديد الأماكن والمواقع بدقة.', options: ['الأقمار الصناعية', 'الرادار المخترق للأرض', 'مقياس المغناطيسية', 'الميكروفون'], answer: 0, hint: 'توجد في الفضاء وترسل إشارات إلى الأرض.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 1: أدوات الاستكشافات العلمية', type: 'mcq', q: 'يتميز جهاز ............... بقدرته على إنشاء صور ثلاثية الأبعاد للمنطقة التي تم مسحها تحت الأرض.', options: ['Rover C4', 'مكبر الصوت', 'الفأرة', 'الشاشة العادية'], answer: 0, hint: 'هو جهاز حديث للاستكشاف يضم رقم 4 في اسمه.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 1: أدوات الاستكشافات العلمية', type: 'mcq', q: 'يُستخدم ............... لإيجاد الأجسام المدفونة تحت سطح الأرض دون الحاجة للحفر.', options: ['الرادار المخترق للأرض', 'الطابعة', 'لوحة المفاتيح', 'سماعات الأذن'], answer: 0, hint: 'جهاز يرسل موجات تخترق التربة للعثور على الأجسام.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 1: أدوات الاستكشافات العلمية', type: 'mcq', q: 'يعتمد علماء الآثار على ............... لالتقاط صور جوية للمناطق الأثرية من الأعلى.', options: ['الطائرات بدون طيار', 'الفأرة', 'مقياس المغناطيسية', 'الميكروفون'], answer: 0, hint: 'أداة تطير في الهواء ويتم التحكم بها عن بُعد.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 1: أدوات الاستكشافات العلمية', type: 'mcq', q: 'الحروف الثلاثة (GPS) هي اختصار لنظام ...............', options: ['تحديد المواقع العالمي', 'معالجة النصوص', 'مكافحة الفيروسات', 'الجداول الحسابية'], answer: 0, hint: 'نستخدمه لمعرفة الطرق والأماكن على الخريطة.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 1: أدوات الاستكشافات العلمية', type: 'tf', q: 'يُستخدم الرادار المخترق للأرض لإيجاد الأجسام المدفونة تحت سطح الأرض.', options: ['صح', 'خطأ'], answer: 0, hint: 'فكّر في معنى كلمة "مخترق للأرض".' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 1: أدوات الاستكشافات العلمية', type: 'tf', q: 'يعتمد نظام تحديد المواقع العالمي (GPS) على قياس المجال المغناطيسي.', options: ['صح', 'خطأ'], answer: 1, hint: 'الـ GPS يعتمد على الأقمار الصناعية وليس المغناطيس.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 1: أدوات الاستكشافات العلمية', type: 'tf', q: 'تساعد الصور الجوية والفضائية في توفير الوقت والجهد عند البحث عن المواقع الأثرية.', options: ['صح', 'خطأ'], answer: 0, hint: 'هل التصوير من الأعلى أسرع من الحفر العشوائي؟' },
+
+            // ================= الوحدة الأولى: الدرس 2 (أجهزة الحاسب ومكوناتها) [9 أسئلة] =================
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 2: أجهزة الحاسب ومكوناتها', type: 'mcq', q: 'تُستخدم ............... لإخراج الأصوات من جهاز الكمبيوتر.', options: ['مكبرات الصوت', 'الميكروفون', 'الفأرة', 'لوحة المفاتيح'], answer: 0, hint: 'وحدة إخراج تجعلنا نسمع الصوت.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 2: أجهزة الحاسب ومكوناتها', type: 'mcq', q: 'يُعد ............... من وحدات الإدخال التي تتيح إدخال الصوت إلى الحاسب الآلي.', options: ['الميكروفون', 'مكبر الصوت', 'الطابعة', 'الشاشة'], answer: 0, hint: 'نتحدث فيه لإدخال صوتنا إلى الجهاز.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 2: أجهزة الحاسب ومكوناتها', type: 'mcq', q: 'جهاز ............... يساعد الأشخاص غير الناطقين على استخدام الكمبيوتر والتواصل.', options: ['مركب الكلام', 'الميكروفون', 'الطابعة', 'الكاميرا'], answer: 0, hint: 'يحوّل النص إلى صوت مسموع.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 2: أجهزة الحاسب ومكوناتها', type: 'mcq', q: 'تُستخدم ............... لعرض البيانات والصور ومقاطع الفيديو على الحاسب الآلي.', options: ['الشاشة', 'السماعات', 'الفأرة', 'لوحة المفاتيح'], answer: 0, hint: 'النظر إليها يظهر لك كل ما يحدث داخل الجهاز.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 2: أجهزة الحاسب ومكوناتها', type: 'mcq', q: 'تُستخدم ............... لإدخال الحروف والأرقام إلى جهاز الكمبيوتر.', options: ['لوحة المفاتيح', 'الطابعة', 'الشاشة', 'مكبر الصوت'], answer: 0, hint: 'تحتوي على أزرار الحروف والأرقام.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 2: أجهزة الحاسب ومكوناتها', type: 'mcq', q: 'تُستخدم ............... لإخراج النصوص والصور على الورق.', options: ['الطابعة', 'الكاميرا', 'الميكروفون', 'الفأرة'], answer: 0, hint: 'وحدة إخراج تعطيك نسخة ورقية.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 2: أجهزة الحاسب ومكوناتها', type: 'mcq', q: 'أداة تساعد المكفوفين على القراءة عن طريق حاسة اللمس هي ...............', options: ['جهاز بريل الطرفي', 'الشاشة العادية', 'الكاميرا', 'الميكروفون'], answer: 0, hint: 'يعتمد على طريقة النقاط البارزة للمكفوفين.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 2: أجهزة الحاسب ومكوناتها', type: 'tf', q: 'تُعد لوحة المفاتيح والفأرة والكاميرا من وحدات الإدخال.', options: ['صح', 'خطأ'], answer: 0, hint: 'جميعها تُدخل البيانات (نصوص، أوامر، صور) للجهاز.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 2: أجهزة الحاسب ومكوناتها', type: 'tf', q: 'تُستخدم الطابعة لإدخال الصور والنصوص إلى جهاز الكمبيوتر.', options: ['صح', 'خطأ'], answer: 1, hint: 'الطابعة تخرج البيانات على الورق وليست للإدخال.' },
+
+            // ================= الوحدة الأولى: الدرس 3 (أنظمة التشغيل) [8 أسئلة] =================
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 3: أنظمة التشغيل', type: 'mcq', q: 'يُعتبر برنامج ............... أحد برامج أنظمة التشغيل الضرورية لتشغيل الكمبيوتر.', options: ['Windows', 'Word', 'PowerPoint', 'Excel'], answer: 0, hint: 'هو النظام الأساسي الذي يعمل بمجرد فتح الجهاز.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 3: أنظمة التشغيل', type: 'mcq', q: 'تقوم وحدة المعالجة المركزية (CPU) بمعالجة ............... وتحويلها إلى معلومات.', options: ['البيانات', 'الشاشة', 'الطابعة', 'الفأرة'], answer: 0, hint: 'المادة الخام التي ندخلها للحاسب قبل معالجتها.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 3: أنظمة التشغيل', type: 'mcq', q: 'يُستخدم برنامج ............... لكتابة النصوص وتنسيقها وإدراج الصور.', options: ['Word', 'Windows', 'Paint', 'Excel'], answer: 0, hint: 'برنامج معالجة النصوص الشهير من مايكروسوفت.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 3: أنظمة التشغيل', type: 'mcq', q: 'يُستخدم برنامج ............... لإعداد العروض التقديمية باستخدام الشرائح.', options: ['PowerPoint', 'Word', 'Excel', 'Windows'], answer: 0, hint: 'اسمه يعني "عرض القوة / العرض التقديمي".' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 3: أنظمة التشغيل', type: 'mcq', q: 'يُستخدم برنامج ............... لإنشاء الجداول الحسابية والرسوم البيانية.', options: ['Excel', 'Word', 'PowerPoint', 'Windows'], answer: 0, hint: 'برنامج مخصص للأرقام والعمليات الحسابية.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 3: أنظمة التشغيل', type: 'mcq', q: 'الحروف الثلاثة (CPU) هي اختصار لـ ...............', options: ['وحدة المعالجة المركزية', 'نظام التشغيل', 'وحدة الإدخال', 'الشاشة الذكية'], answer: 0, hint: 'تُعد بمثابة عقل جهاز الكمبيوتر.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 3: أنظمة التشغيل', type: 'tf', q: 'يتواصل نظام التشغيل (Windows) مع وحدة المعالجة المركزية لمعالجة البيانات.', options: ['صح', 'خطأ'], answer: 0, hint: 'نظام التشغيل هو الوسيط بين المستخدم والـ CPU.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 3: أنظمة التشغيل', type: 'tf', q: 'يمكن تشغيل برامج Word وPowerPoint دون وجود نظام تشغيل على الجهاز.', options: ['صح', 'خطأ'], answer: 1, hint: 'لا يمكن لأي برنامج تطبيقي العمل بدون نظام تشغيل.' },
+
+            // ================= الوحدة الأولى: الدرس 4 (التكنولوجيا المساعدة) [8 أسئلة] =================
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 4: التكنولوجيا المساعدة', type: 'mcq', q: 'تساعد ............... الأشخاص ضعاف البصر على التفاعل مع شاشة الكمبيوتر وتكبير النصوص.', options: ['برمجيات تكبير الشاشة', 'سماعات الأذن', 'الأطراف الصناعية', 'الطابعة'], answer: 0, hint: 'تجعل حجم الخط والصور أكبر على الشاشة.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 4: التكنولوجيا المساعدة', type: 'mcq', q: 'تساعد ............... الأشخاص الذين يعانون من ضعف السمع ويمكن توصيلها بالهاتف الذكي.', options: ['سماعات الأذن', 'برمجيات تكبير الشاشة', 'لوحة المفاتيح', 'الفأرة'], answer: 0, hint: 'تُوضع في الأذن لتحسين جودة الصوت.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 4: التكنولوجيا المساعدة', type: 'mcq', q: 'تُعد البرامج التي تحوّل النص إلى كلام والكلام إلى نص من أمثلة ...............', options: ['برمجيات التواصل البديلة', 'الأدوات الرياضية', 'الأطراف الصناعية', 'سماعات الأذن'], answer: 0, hint: 'تساعد ذوي صعوبات النطق واللغة على التواصل.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 4: التكنولوجيا المساعدة', type: 'mcq', q: 'تُمكّن ............... الأشخاص الذين فقدوا أحد أطرافهم من ممارسة رياضة تسلق الجبال.', options: ['الأطراف الصناعية', 'سماعات الأذن', 'برمجيات تكبير الشاشة', 'الكراسي العادية'], answer: 0, hint: 'تعوّض الطرف المفقود مثل الساق أو الذراع.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 4: التكنولوجيا المساعدة', type: 'mcq', q: 'تُساعد ............... ذوي الإعاقة الحركية على التنقل بسهولة.', options: ['الكراسي المتحركة', 'سماعات الأذن', 'لوحة المفاتيح', 'الميكروفون'], answer: 0, hint: 'وسيلة حركة وتنقل مخصصة لذوي الإعاقة.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 4: التكنولوجيا المساعدة', type: 'mcq', q: 'تُستخدم العصا الذكية لمساعدة الأشخاص الذين يعانون من ...............', options: ['فقدان البصر', 'ضعف السمع', 'صعوبة الكتابة', 'تجميد الشاشة'], answer: 0, hint: 'تساعد في اكتشاف العوائق أثناء المشي.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 4: التكنولوجيا المساعدة', type: 'tf', q: 'تساعد التكنولوجيا المساعدة ذوي الاحتياجات الخاصة في أداء المهام التي يجدون صعوبة فيها.', options: ['صح', 'خطأ'], answer: 0, hint: 'هذا هو الهدف الرئيسي للتكنولوجيا المساعدة.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 4: التكنولوجيا المساعدة', type: 'tf', q: 'سماعات الأذن من الوسائل المساعدة للأشخاص ضعاف البصر.', options: ['صح', 'خطأ'], answer: 1, hint: 'السماعات تخص حاسة السمع وليس البصر.' },
+
+            // ================= الوحدة الأولى: الدرس 5 (المشكلات التكنولوجية الشائعة وحلولها) [8 أسئلة] =================
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 5: المشكلات التكنولوجية الشائعة', type: 'mcq', q: 'يمكن حل مشكلة توقف الشاشة عن الاستجابة (تجمد الشاشة) بالضغط على مفاتيح ............... معاً.', options: ['Ctrl + Alt + Del', 'Alt + F8', 'Shift + Space', 'F1 + Esc'], answer: 0, hint: 'ثلاثة مفاتيح شهيرة تفتح إدارة المهام.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 5: المشكلات التكنولوجية الشائعة', type: 'mcq', q: 'من الحلول المقترحة عند عدم التمكن من الكتابة باستخدام لوحة المفاتيح ...............', options: ['التأكد من توصيل كابل لوحة المفاتيح', 'تغيير الشاشة', 'فتح مجلد الصور', 'شراء سماعات'], answer: 0, hint: 'تأكد أولاً من اتصال السلك باللوحة الأم.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 5: المشكلات التكنولوجية الشائعة', type: 'mcq', q: 'إذا كنت تبحث عن ملف قمت بتحميله من الإنترنت، ابحث أولاً في مجلد ...............', options: ['التنزيلات (Downloads)', 'الصور (Pictures)', 'الموسيقى (Music)', 'الفيديو (Videos)'], answer: 0, hint: 'اسمه الإنجليزي يعني التحميلات.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 5: المشكلات التكنولوجية الشائعة', type: 'mcq', q: 'للبحث عن ملف مفقود على جهاز الكمبيوتر نستخدم تطبيق مستكشف الملفات ...............', options: ['File Explorer', 'Paint', 'Word', 'Excel'], answer: 0, hint: 'أداة إدارة وتصفح المجلدات والملفات في Windows.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 5: المشكلات التكنولوجية الشائعة', type: 'mcq', q: 'إذا لم يعمل تطبيق معين عند فتحه، أول خطوة بسيطة مقترحة هي ...............', options: ['إعادة تشغيل الجهاز', 'كسر الشاشة', 'حذف كل الملفات', 'تغيير لوحة المفاتيح'], answer: 0, hint: 'عمل Restart يحل معظم الأعطال المؤقتة.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 5: المشكلات التكنولوجية الشائعة', type: 'mcq', q: 'إذا لم يستجب مؤشر الفأرة للحركة، يُنصح بـ ...............', options: ['التأكد من توصيل كابل الفأرة أو بطاريتها', 'تغيير خلفية الشاشة', 'إغلاق مكبر الصوت', 'فتح برنامج Word'], answer: 0, hint: 'افحص اتصال الفأرة بالجهاز.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 5: المشكلات التكنولوجية الشائعة', type: 'tf', q: 'في حالة عدم التمكن من حل عطل في الجهاز، يجب طلب المساعدة من المعلم أو أحد أفراد الأسرة.', options: ['صح', 'خطأ'], answer: 0, hint: 'استشارة الكبار تحمي الجهاز من التلف.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 5: المشكلات التكنولوجية الشائعة', type: 'tf', q: 'إذا كنت تبحث عن ملف Word مفقود، يجب البحث عنه في مجلد التنزيلات دائماً فقط.', options: ['صح', 'خطأ'], answer: 1, hint: 'ملفات Word تُحفظ عادةً في مجلد المستندات Documents.' },
+
+            // ================= الوحدة الأولى: الدرس 6 (مصادر جمع البيانات وتحليلها) [8 أسئلة] =================
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 6: مصادر جمع البيانات وتحليلها', type: 'mcq', q: 'يُستخدم برنامج الجداول الحسابية ............... لتمثيل البيانات بيانياً بالأعمدة وتسهيل مقارنتها.', options: ['إكسل (Excel)', 'الرسام (Paint)', 'الوورد (Word)', 'المتصفح'], answer: 0, hint: 'البرنامج المخصص للجداول والرسوم البيانية.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 6: مصادر جمع البيانات وتحليلها', type: 'mcq', q: 'مراجعة النتائج التي تم تجميعها وتفسير معناها يُسمى ...............', options: ['تحليل البيانات', 'حذف البيانات', 'تشفير البيانات', 'نسخ البيانات'], answer: 0, hint: 'خطوة تلي جمع البيانات لفهمها واستنتاج المعلومات.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 6: مصادر جمع البيانات وتحليلها', type: 'mcq', q: 'تُعد ............... من المصادر الأكثر شيوعاً وموثوقية لجمع البيانات.', options: ['الكتب والسجلات والاستبيانات', 'الفيديوهات الترفيهية', 'الشائعات', 'الحسابات المجهولة'], answer: 0, hint: 'مصادر رسمية وعلمية يمكن الوثوق بها.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 6: مصادر جمع البيانات وتحليلها', type: 'mcq', q: 'الوسيلة الأفضل لمقارنة البيانات الرقمية بطريقة بصرية سهلة هي ...............', options: ['الرسم البياني بالأعمدة', 'الرسائل النصية', 'المكالمات الصوتية', 'الألعاب الإلكترونية'], answer: 0, hint: 'يعرض الأرقام على شكل أعمدة متفاوتة الطول.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 6: مصادر جمع البيانات وتحليلها', type: 'mcq', q: 'تُعد ............... من طرق جمع البيانات من خلال سؤال عدد من الأشخاص حول موضوع معين.', options: ['استطلاعات الرأي (الاستبيانات)', 'الفيروسات', 'الصور الجوية', 'برامج الحماية'], answer: 0, hint: 'قائمة أسئلة تُوجَّه لمجموعة من الناس.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 6: مصادر جمع البيانات وتحليلها', type: 'mcq', q: 'إجراء ............... العلمية يساعد العلماء على جمع بيانات دقيقة ومباشرة.', options: ['التجارب', 'الشائعات', 'الرسائل المزعجة', 'الألعاب'], answer: 0, hint: 'تتم داخل المعمل أو الميدان لاختبار فرضية.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 6: مصادر جمع البيانات وتحليلها', type: 'tf', q: 'يجب أن تكون البيانات التي يجمعها العلماء والباحثون من مصادر موثوقة.', options: ['صح', 'خطأ'], answer: 0, hint: 'المصدر الموثوق يضمن دقة النتائج.' },
+            { unit: 'الوحدة الأولى', lesson: 'الدرس 6: مصادر جمع البيانات وتحليلها', type: 'tf', q: 'تعتبر الفيديوهات الترفيهية والأحاديث غير الموثقة مصادر علمية موثوقة لجمع البيانات.', options: ['صح', 'خطأ'], answer: 1, hint: 'قد تحتوي على معلومات خاطئة أو غير دقيقة.' },
+
+            // ================= الوحدة الثانية: الدرس 1 (الحماية من مخاطر شبكة الإنترنت) [9 أسئلة] =================
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 1: الحماية من مخاطر الإنترنت', type: 'mcq', q: 'الرسائل الإلكترونية التي تصلك من عنوان غير معروف وتحتوي على إعلانات تُسمى ...............', options: ['الرسائل المزعجة (Spam)', 'حجب الشخص (Block)', 'الفلاتر', 'الإشارة (Tag)'], answer: 0, hint: 'كلمة إنجليزية من 4 حروف تعني رسائل غير مرغوبة.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 1: الحماية من مخاطر الإنترنت', type: 'mcq', q: 'لمنع شخص مزعج من التواصل معك ومضايقتك عبر الإنترنت، نقوم بعمل ...............', options: ['حجب (Block)', 'إشارة (Tag)', 'مشاركة (Share)', 'تحميل (Download)'], answer: 0, hint: 'تُقطع به أي إمكانية للتواصل معك.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 1: الحماية من مخاطر الإنترنت', type: 'mcq', q: 'من أمثلة البيانات الشخصية التي يجب عدم مشاركتها مع الغرباء ...............', options: ['عنوانك واسم مدرستك', 'لونك المفضل', 'اسم هوايتك', 'اسم كتاب قرأته'], answer: 0, hint: 'معلومات تساعد الغرباء على الوصول إليك شخصياً.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 1: الحماية من مخاطر الإنترنت', type: 'mcq', q: 'إذا أرسل لك شخص لا تعرفه رابطاً أو ملفاً على الإنترنت، يجب عليك ...............', options: ['عدم فتحه وإبلاغ ولي أمرك', 'فتحه فوراً', 'إرساله لكل أصدقائك', 'تحميله على الجهاز'], answer: 0, hint: 'قد يحتوي الملف أو الرابط على فيروسات.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 1: الحماية من مخاطر الإنترنت', type: 'mcq', q: 'تساعد ............... على أن يرى أصدقاؤك وعائلتك فقط معلوماتك ومنشوراتك.', options: ['إعدادات الخصوصية', 'الرسائل المزعجة', 'الفيروسات', 'الألعاب الإلكترونية'], answer: 0, hint: 'خيارات تتحكم في من يمكنه رؤية حسابك.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 1: الحماية من مخاطر الإنترنت', type: 'mcq', q: 'من طرق التواصل عبر الإنترنت وتبادل الرسائل بسرعة ...............', options: ['الرسائل الفورية والبريد الإلكتروني', 'الطابعة والماسح', 'الرادار المخترق للأرض', 'جهاز بريل'], answer: 0, hint: 'وسائل إلكترونية للمحادثة والمراسلة.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 1: الحماية من مخاطر الإنترنت', type: 'tf', q: 'بعض الملفات التي نقوم بتنزيلها من مواقع غير موثوقة قد تحتوي على فيروسات تتلف الجهاز.', options: ['صح', 'خطأ'], answer: 0, hint: 'الفيروسات تتخفى غالباً داخل ملفات من مصادر مجهولة.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 1: الحماية من مخاطر الإنترنت', type: 'tf', q: 'يجب الضغط على أي رابط غير معروف للتأكد من محتواه قبل تركه.', options: ['صح', 'خطأ'], answer: 1, hint: 'الضغط على الروابط المجهولة يعرّض جهازك للخطر.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 1: الحماية من مخاطر الإنترنت', type: 'tf', q: 'إذا دخلت موقعاً غير آمن بالخطأ، اتركه فوراً وأخبر معلمك أو أحد أفراد عائلتك.', options: ['صح', 'خطأ'], answer: 0, hint: 'هذا هو التصرف الصحيح والآمن.' },
+
+            // ================= الوحدة الثانية: الدرس 2 (الاستخدام الصحيح والأخلاقي) [8 أسئلة] =================
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 2: الاستخدام الصحيح والأخلاقي', type: 'mcq', q: 'عند الإشارة إلى صديقك (Tag) في صورة أو منشور، يجب عليك أولاً ...............', options: ['الاستئذان منه والحصول على موافقته', 'نشر عنوان منزله', 'إرسال رسالة مزعجة', 'حجب حسابه'], answer: 0, hint: 'احترام خصوصية الأصدقاء قاعدة أخلاقية أساسية.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 2: الاستخدام الصحيح والأخلاقي', type: 'mcq', q: 'قانون مكافحة جرائم تقنية المعلومات في مصر هو القانون رقم ...............', options: ['175 لسنة 2018م', '151 لسنة 2020م', '100 لسنة 2015م', '50 لسنة 2022م'], answer: 0, hint: 'قانون صدر عام 2018 لتجريم الاختراق والشائعات.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 2: الاستخدام الصحيح والأخلاقي', type: 'mcq', q: 'قانون حماية البيانات الشخصية في مصر هو القانون رقم ...............', options: ['151 لسنة 2020م', '175 لسنة 2018م', '200 لسنة 2019م', '10 لسنة 2010م'], answer: 0, hint: 'قانون صدر عام 2020 لحماية خصوصية الأفراد.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 2: الاستخدام الصحيح والأخلاقي', type: 'mcq', q: 'الإفراط في استخدام الأجهزة الإلكترونية لفترات طويلة قد يسبب ...............', options: ['إجهاد العين والصداع', 'زيادة التركيز', 'حماية الجهاز من الفيروسات', 'تحسين النظر'], answer: 0, hint: 'تأثيرات صحية سلبية على العين والرأس.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 2: الاستخدام الصحيح والأخلاقي', type: 'mcq', q: 'عند استخدام معلومة من الإنترنت في عرض تقديمي أو بحث، يجب ...............', options: ['ذكر مصدر المعلومة', 'إخفاء المصدر', 'نسبة المعلومة لنفسك', 'مسح العرض'], answer: 0, hint: 'يُعد من الأمانة العلمية واحترام حقوق الآخرين.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 2: الاستخدام الصحيح والأخلاقي', type: 'mcq', q: 'يُجرّم قانون مكافحة جرائم تقنية المعلومات رقم 175 لسنة 2018م ...............', options: ['اختراق الحسابات ونشر الشائعات', 'استخدام متصفح الأطفال', 'ذكر مصدر المعلومات', 'تحديث برامج الحماية'], answer: 0, hint: 'أفعال غير قانونية تضر الآخرين والمجتمع.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 2: الاستخدام الصحيح والأخلاقي', type: 'tf', q: 'يُلزم قانون حماية البيانات الشخصية رقم 151 لسنة 2020م الجهات بعدم استخدام بياناتك دون موافقتك.', options: ['صح', 'خطأ'], answer: 0, hint: 'الهدف الأساسي منه هو حماية خصوصيتك.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 2: الاستخدام الصحيح والأخلاقي', type: 'tf', q: 'البحث على محرك البحث Google يعطي دائماً الإجابة الصحيحة بنسبة 100%.', options: ['صح', 'خطأ'], answer: 1, hint: 'أحياناً قد تظهر نتائج غير دقيقة أو غير موثوقة.' },
+
+            // ================= الوحدة الثانية: الدرس 3 (عمليات البحث على شبكة الإنترنت) [9 أسئلة] =================
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 3: عمليات البحث على الإنترنت', type: 'mcq', q: 'إذا أردت **استبعاد** كلمة معينة من نتائج البحث على الإنترنت، تضع قبلها علامة ...............', options: ['الطرح ( - )', 'الجمع ( + )', 'التنصيص ( " " )', 'الاستفهام ( ? )'], answer: 0, hint: 'تشبه عملية الناقص في الرياضيات.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 3: عمليات البحث على الإنترنت', type: 'mcq', q: 'إذا أردت **تضمين** كلمة معينة داخل نتائج البحث، تضع قبلها علامة ...............', options: ['الجمع ( + )', 'الطرح ( - )', 'القسمة ( / )', 'التعجب ( ! )'], answer: 0, hint: 'تشبه عملية الزائد في الرياضيات.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 3: عمليات البحث على الإنترنت', type: 'mcq', q: 'للبحث عن **عبارة محددة بالضبط** وبنفس ترتيب كلماتها، نضعها بين ...............', options: ['علامتي التنصيص ( " " )', 'علامة الطرح ( - )', 'علامة الجمع ( + )', 'علامتي الضرب ( × )'], answer: 0, hint: 'نستخدمهما عادةً عند اقتباس جملة حرفياً.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 3: عمليات البحث على الإنترنت', type: 'mcq', q: 'إذا كانت لديك صورة ولا تعرف اسمها وتريد البحث عنها، نستخدم ...............', options: ['زر الكاميرا (البحث بالصورة)', 'علامة الطرح', 'لوحة المفاتيح فقط', 'الرسائل المزعجة'], answer: 0, hint: 'تتيح لك رفع الصورة بدلاً من كتابة كلمات.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 3: عمليات البحث على الإنترنت', type: 'mcq', q: 'خاصية تساعدك في تجنب الفيديوهات غير اللائقة أثناء المشاهدة عبر الإنترنت هي ...............', options: ['المرشحات (الفلاتر)', 'الفيروسات', 'الإشارة (Tag)', 'الرسائل الفورية'], answer: 0, hint: 'تُصفّي المحتوى ليظهر المناسب فقط.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 3: عمليات البحث على الإنترنت', type: 'mcq', q: 'ينبّهك ............... إذا كنت تحاول الدخول إلى موقع غير آمن أو تحميل تطبيق ضار.', options: ['المتصفح الآمن', 'برنامج Paint', 'جهاز بريل', 'مكبر الصوت'], answer: 0, hint: 'البرنامج الذي نستخدمه لفتح صفحات الويب.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 3: عمليات البحث على الإنترنت', type: 'tf', q: 'تعرض المتصفحات المخصصة للأطفال نتائج مناسبة لأعمارهم وتوفر الرقابة الأبوية.', options: ['صح', 'خطأ'], answer: 0, hint: 'صُممت خصيصاً لحماية الصغار أثناء التصفح.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 3: عمليات البحث على الإنترنت', type: 'tf', q: 'يُستخدم الرمز ( + ) قبل الكلمات التي لا تريد أن تظهر في نتائج البحث.', options: ['صح', 'خطأ'], answer: 1, hint: 'الرمز ( + ) للإضافة والتضمين، وليس للاستبعاد.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 3: عمليات البحث على الإنترنت', type: 'tf', q: 'تنظيم الوقت واختيار فترات قصيرة للبحث يمنع إجهاد العين وقلة الحركة وضعف التركيز.', options: ['صح', 'خطأ'], answer: 0, hint: 'التوازن الصحي مهم عند استخدام الإنترنت.' },
+
+            // ================= الوحدة الثانية: الدرس 4 (الجهات المسئولة عن حل مشكلات الإنترنت) [8 أسئلة] =================
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 4: الجهات المسئولة عن حل المشكلات', type: 'mcq', q: 'الجهة الرسمية المسؤولة عن حماية الأطفال في مصر عبر الخط الساخن **16000** هي ...............', options: ['خط نجدة الطفل', 'الجهاز القومي للاتصالات', 'بنك المعرفة المصري', 'شركة الإنترنت'], answer: 0, hint: 'اسمه يدل على نجدة وحماية الصغار.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 4: الجهات المسئولة عن حل المشكلات', type: 'mcq', q: 'عند التعرض لابتزاز أو اختراق حساب أو انتحال شخصية، الجهة الأمنية المتخصصة للتحقيق هي ...............', options: ['إدارة مكافحة جرائم الإنترنت', 'بنك المعرفة المصري', 'برنامج Word', 'شركة الألعاب'], answer: 0, hint: 'تُعرف شعبياً باسم "مباحث الإنترنت".' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 4: الجهات المسئولة عن حل المشكلات', type: 'mcq', q: 'الجهاز المسؤول عن تنظيم خدمات الاتصالات وتلقي شكاوى شركات الإنترنت في مصر هو ...............', options: ['الجهاز القومي لتنظيم الاتصالات (NTRA)', 'خط نجدة الطفل', 'مكتبة الإسكندرية', 'برنامج PowerPoint'], answer: 0, hint: 'اختصاره بالإنجليزية NTRA.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 4: الجهات المسئولة عن حل المشكلات', type: 'mcq', q: 'لحفظ دليل على التنمر أو الرسائل المسيئة قبل حجب الحساب المتنمر، نقوم بأخذ ...............', options: ['لقطة شاشة (Screenshot)', 'إعادة تشغيل الجهاز', 'تغيير الخلفية', 'طباعة صفحة فارغة'], answer: 0, hint: 'تلتقط صورة لما يظهر أمامك على الشاشة.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 4: الجهات المسئولة عن حل المشكلات', type: 'mcq', q: 'لإخطار إدارة موقع التواصل الاجتماعي بوجود حساب أو محتوى مخالف، نستخدم خاصية ...............', options: ['Report (الإبلاغ)', 'Save (الحفظ)', 'Copy (النسخ)', 'Print (الطباعة)'], answer: 0, hint: 'تُبلغ بها إدارة المنصة لاتخاذ إجراء.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 4: الجهات المسئولة عن حل المشكلات', type: 'mcq', q: 'تتولى وزارة الداخلية والنيابة العامة تطبيق قانون مكافحة جرائم تقنية المعلومات رقم ...............', options: ['175 لسنة 2018م', '151 لسنة 2020م', '10 لسنة 2005م', '50 لسنة 2012م'], answer: 0, hint: 'نفس القانون الخاص بمكافحة الجرائم الإلكترونية.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 4: الجهات المسئولة عن حل المشكلات', type: 'tf', q: 'يجب التصرف بمفردك والرد بإساءة عند التعرض للتنمر أو الابتزاز عبر الإنترنت.', options: ['صح', 'خطأ'], answer: 1, hint: 'بل يجب عدم الرد وإبلاغ ولي الأمر أو المعلم فوراً.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 4: الجهات المسئولة عن حل المشكلات', type: 'tf', q: 'يمكن حجب الحساب المسيء (Block) والإبلاغ عنه (Report) بعد حفظ الدليل.', options: ['صح', 'خطأ'], answer: 0, hint: 'هذه خطوة مهمة للحفاظ على سلامتك الرقمية.' },
+
+            // ================= الوحدة الثانية: الدرس 5 (استخدام شبكة الإنترنت لإعداد التقارير) [8 أسئلة] =================
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 5: إعداد التقارير عبر الإنترنت', type: 'mcq', q: 'من أشهر المصادر الموثوقة والمجانية للطلاب في مصر لإعداد التقارير ...............', options: ['بنك المعرفة المصري (EKB)', 'المنتديات المجهولة', 'الرسائل المزعجة', 'الشائعات'], answer: 0, hint: 'منصة تعليمية مصرية كبرى اختصارها EKB.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 5: إعداد التقارير عبر الإنترنت', type: 'mcq', q: 'المواقع الرسمية **الحكومية** تنتهي عادةً بالامتداد ...............', options: ['.gov', '.com', '.game', '.spam'], answer: 0, hint: 'مشتق من كلمة Government.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 5: إعداد التقارير عبر الإنترنت', type: 'mcq', q: 'المواقع **التعليمية** (مثل المدارس والجامعات) تنتهي عادةً بالامتداد ...............', options: ['.edu', '.gov', '.org', '.com'], answer: 0, hint: 'مشتق من كلمة Education.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 5: إعداد التقارير عبر الإنترنت', type: 'mcq', q: 'مواقع المنظمات غير الربحية تنتهي عادةً بالامتداد ...............', options: ['.org', '.gov', '.edu', '.com'], answer: 0, hint: 'مشتق من كلمة Organization.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 5: إعداد التقارير عبر الإنترنت', type: 'mcq', q: 'البرنامج الأنسب لكتابة وتنسيق **تقرير مكتوب** بالفقرات والجداول هو ...............', options: ['Microsoft Word', 'Paint', 'Antivirus', 'PowerPoint'], answer: 0, hint: 'برنامج معالجة النصوص والمستندات.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 5: إعداد التقارير عبر الإنترنت', type: 'mcq', q: 'الترتيب الصحيح لتخطيط أي تقرير منظم هو ...............', options: ['عنوان، مقدمة، فقرات رئيسية، خاتمة', 'خاتمة ثم عنوان فقط', 'صور بدون نصوص', 'روابط مجهولة'], answer: 0, hint: 'يبدأ بعنوان واضح وينتهي بخاتمة.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 5: إعداد التقارير عبر الإنترنت', type: 'tf', q: 'المواقع التجارية التي تنتهي بـ .com تكون موثوقة دائماً ولا تحتاج لأي تحقق.', options: ['صح', 'خطأ'], answer: 1, hint: 'بعض المواقع التجارية قد تهدف للإعلان وتحتاج لتحقق إضافي.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 5: إعداد التقارير عبر الإنترنت', type: 'tf', q: 'توثيق المصادر وذكر اسم الموقع في التقرير يُعد جزءاً من الأمانة العلمية.', options: ['صح', 'خطأ'], answer: 0, hint: 'احترام جهد الآخرين ومساعدة القارئ على التأكد من المعلومة.' },
+
+            // ================= الوحدة الثانية: الدرس 6 (كيف تنشئ عرضاً تقديمياً؟) [8 أسئلة] =================
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 6: إنشاء عرض تقديمي', type: 'mcq', q: 'البرنامج المُستخدم لإنشاء **عروض تقديمية** مكونة من شرائح جذابة هو ...............', options: ['PowerPoint', 'Word', 'Excel', 'Paint'], answer: 0, hint: 'يُستخدم في العروض والمشروعات أمام الفصل.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 6: إنشاء عرض تقديمي', type: 'mcq', q: 'تُسمى كل صفحة داخل العرض التقديمي باسم ...............', options: ['شريحة (Slide)', 'خلية (Cell)', 'مجلد (Folder)', 'متصفح'], answer: 0, hint: 'يتكون العرض التقديمي من عدة شرائح متتالية.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 6: إنشاء عرض تقديمي', type: 'mcq', q: 'في العرض التقديمي الناجح، يجب أن تحتوي الشريحة على ...............', options: ['قوائم نقطية قصيرة وواضحة', 'فقرات طويلة جداً ومملة', 'خط صغير لا يُقرأ', 'ألوان متضاربة'], answer: 0, hint: 'الاختصار والوضوح يجذبان انتباه المشاهدين.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 6: إنشاء عرض تقديمي', type: 'mcq', q: 'أول شريحة في العرض التقديمي تُسمى **شريحة العنوان** وتحتوي على ...............', options: ['عنوان الموضوع واسم الطالب/المُعِدّ', 'الخاتمة والمراجع', 'جدول الضرب', 'كلمة المرور'], answer: 0, hint: 'تكون بمثابة غلاف العرض التقديمي.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 6: إنشاء عرض تقديمي', type: 'mcq', q: 'عند إضافة **الانتقالات والحركات** في العرض التقديمي، يجب أن تكون ...............', options: ['بسيطة ومناسبة حتى لا تشتت الانتباه', 'كثيرة جداً ومزعجة', 'عشوائية بدون هدف', 'مخفية تماماً'], answer: 0, hint: 'المبالغة في الحركات تشتّت الجمهور عن الفكرة.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 6: إنشاء عرض تقديمي', type: 'mcq', q: 'تُساعد إضافة **الصور والأشكال** داخل الشرائح على ...............', options: ['توضيح المعلومات وجذب الانتباه', 'بطء الجهاز وتلفه', 'إخفاء العنوان', 'صعوبة القراءة'], answer: 0, hint: 'العنصر البصري يسهل الفهم والتذكر.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 6: إنشاء عرض تقديمي', type: 'tf', q: 'يجب اختيار ألوان متناسقة وحجم خط كبير يسهل قراءته من بُعد في العرض التقديمي.', options: ['صح', 'خطأ'], answer: 0, hint: 'الوضوح البصري أساس نجاح أي عرض.' },
+            { unit: 'الوحدة الثانية', lesson: 'الدرس 6: إنشاء عرض تقديمي', type: 'tf', q: 'يُفضل وضع فقرات طويلة ومزدحمة بالنصوص داخل كل شريحة في برنامج PowerPoint.', options: ['صح', 'خطأ'], answer: 1, hint: 'العروض التقديمية تعتمد على النقاط المختصرة وليس الفقرات الطويلة.' },
+        ];
+
+        // متغيرات الحالة
+        let questions = [];
+        let userAnswers = [];
+        let currentIndex = 0;
+        let studentName = '';
+        let secondsElapsed = 0;
+        let timerInterval = null;
+        let whatsAppMessage = '';
+        const letters = ['أ', 'ب', 'ج', 'د'];
+
+        // خلط الخيارات عشوائياً للـ MCQ
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function prepareQuestions() {
+            questions = rawQuestions.map((item) => {
+                if (item.type === 'mcq') {
+                    const correctText = item.options[item.answer];
+                    const shuffledOptions = shuffleArray(item.options);
+                    return {
+                        ...item,
+                        options: shuffledOptions,
+                        answer: shuffledOptions.indexOf(correctText)
+                    };
+                }
+                return { ...item };
+            });
+            userAnswers = new Array(questions.length).fill(null);
+        }
+
+        // بدء الامتحان
+        function startExam() {
+            const input = document.getElementById('studentNameInput');
+            const err = document.getElementById('nameError');
+            const val = input.value.trim();
+
+            if (val.length < 3) {
+                err.classList.remove('hidden');
+                input.focus();
+                return;
+            }
+            err.classList.add('hidden');
+            studentName = val;
+
+            prepareQuestions();
+            currentIndex = 0;
+
+            document.getElementById('displayStudentName').textContent = studentName;
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('examScreen').classList.remove('hidden');
+            document.getElementById('examHeaderStats').classList.remove('hidden');
+            document.getElementById('progressBarContainer').classList.remove('hidden');
+
+            buildQuestionGrid();
+            renderCurrentQuestion();
+            updateStats();
+            startTimer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // بناء شبكة أرقام الأسئلة (1 - 100)
+        function buildQuestionGrid() {
+            const grid = document.getElementById('questionGrid');
+            grid.innerHTML = questions.map((_, idx) => `
+                <button
+                    type="button"
+                    id="gridBtn_${idx}"
+                    onclick="goToQuestion(${idx})"
+                    class="w-full aspect-square rounded-lg text-xs font-extrabold flex items-center justify-center transition border"
+                >
+                    ${idx + 1}
+                </button>
+            `).join('');
+            refreshGridStyles();
+        }
+
+        function refreshGridStyles() {
+            questions.forEach((_, idx) => {
+                const btn = document.getElementById(`gridBtn_${idx}`);
+                if (!btn) return;
+                if (idx === currentIndex) {
+                    btn.className = 'w-full aspect-square rounded-lg text-xs font-black flex items-center justify-center transition border-2 border-accent bg-primary text-amber-300 shadow';
+                } else if (userAnswers[idx] !== null) {
+                    btn.className = 'w-full aspect-square rounded-lg text-xs font-extrabold flex items-center justify-center transition border border-green-700 bg-green-600 text-white';
+                } else {
+                    btn.className = 'w-full aspect-square rounded-lg text-xs font-bold flex items-center justify-center transition border border-slate-300 bg-slate-100 text-slate-700 hover:bg-blue-100';
+                }
+            });
+        }
+
+        function toggleGridPanel() {
+            document.getElementById('questionGridPanel').classList.toggle('hidden');
+        }
+
+        function goToQuestion(idx) {
+            currentIndex = idx;
+            renderCurrentQuestion();
+            refreshGridStyles();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // عرض السؤال الحالي
+        function renderCurrentQuestion() {
+            const item = questions[currentIndex];
+            document.getElementById('currentQNum').textContent = currentIndex + 1;
+            document.getElementById('qUnitBadge').textContent = item.unit;
+            document.getElementById('qLessonBadge').textContent = item.lesson;
+            document.getElementById('qText').textContent = `${currentIndex + 1}. ${item.q}`;
+
+            // إخفاء صندوق التلميح عند الانتقال لسؤال جديد
+            const hintBox = document.getElementById('hintBox');
+            hintBox.classList.add('hidden');
+            hintBox.textContent = `💡 تلميح: ${item.hint}`;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = item.options.map((opt, optIdx) => {
+                const isSelected = userAnswers[currentIndex] === optIdx;
+                return `
+                    <button
+                        type="button"
+                        onclick="selectOption(${optIdx})"
+                        class="option-btn ${isSelected ? 'selected' : ''} text-right px-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-sm sm:text-base flex items-center gap-3"
+                    >
+                        <span class="opt-badge w-8 h-8 rounded-full bg-white border border-slate-300 flex items-center justify-center text-sm font-black text-primary shrink-0">
+                            ${item.type === 'tf' ? (optIdx === 0 ? '✓' : '✗') : letters[optIdx]}
+                        </span>
+                        <span>${opt}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === questions.length - 1;
+        }
+
+        // اختيار إجابة (بدون كشف التصحيح)
+        function selectOption(optIdx) {
+            userAnswers[currentIndex] = optIdx;
+            renderCurrentQuestion();
+            refreshGridStyles();
+            updateStats();
+        }
+
+        // إظهار / إخفاء التلميح
+        function toggleHint() {
+            const hintBox = document.getElementById('hintBox');
+            hintBox.classList.toggle('hidden');
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) goToQuestion(currentIndex - 1);
+        }
+
+        function nextQuestion() {
+            if (currentIndex < questions.length - 1) goToQuestion(currentIndex + 1);
+        }
+
+        // تحديث شريط التقدم وعدد الأسئلة المحلولة
+        function updateStats() {
+            const answered = userAnswers.filter(a => a !== null).length;
+            document.getElementById('answeredCount').textContent = answered;
+            const pct = Math.round((answered / questions.length) * 100);
+            document.getElementById('progressBar').style.width = `${pct}%`;
+        }
+
+        // المؤقت الزمني
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer() {
+            secondsElapsed = 0;
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                document.getElementById('timerDisplay').textContent = formatTime(secondsElapsed);
+            }, 1000);
+        }
+
+        // طلب تأكيد تسليم الامتحان
+        function requestSubmit() {
+            const answered = userAnswers.filter(a => a !== null).length;
+            const remaining = questions.length - answered;
+            const textEl = document.getElementById('confirmModalText');
+
+            if (remaining > 0) {
+                textEl.innerHTML = `لقد أجبت على <strong>${answered}</strong> سؤالاً من <strong>100</strong>، ويتبقى لديك <strong class="text-amber-600">${remaining}</strong> سؤالاً بدون إجابة.<br>هل تريد تسليم الامتحان الآن؟`;
+            } else {
+                textEl.innerHTML = `ممتاز! لقد أجبت على جميع الأسئلة (<strong>100 من 100</strong>).<br>اضغط على تأكيد التسليم لعرض نتيجتك ومراجعة الأخطاء.`;
+            }
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+
+        // إنهاء الامتحان وعرض النتيجة ومراجعة الأخطاء
+        function finishExam() {
+            closeConfirmModal();
+            clearInterval(timerInterval);
+
+            let score = 0;
+            const mistakes = [];
+
+            questions.forEach((item, idx) => {
+                const userChoice = userAnswers[idx];
+                if (userChoice === item.answer) {
+                    score++;
+                } else {
+                    mistakes.push({
+                        num: idx + 1,
+                        unit: item.unit,
+                        lesson: item.lesson,
+                        q: item.q,
+                        userAnswerText: userChoice !== null ? item.options[userChoice] : 'لم يتم الإجابة',
+                        correctAnswerText: item.options[item.answer],
+                        hint: item.hint
+                    });
+                }
+            });
+
+            const total = questions.length;
+            const percent = Math.round((score / total) * 100);
+            const timeStr = formatTime(secondsElapsed);
+            const dateStr = new Date().toLocaleDateString('ar-EG');
+
+            let grade = 'يحتاج مراجعة';
+            if (percent >= 90) grade = 'ممتاز';
+            else if (percent >= 80) grade = 'جيد جداً';
+            else if (percent >= 65) grade = 'جيد';
+            else if (percent >= 50) grade = 'مقبول';
+
+            // تحديث شاشة النتيجة
+            document.getElementById('resStudentName').textContent = studentName;
+            document.getElementById('resScore').textContent = score;
+            document.getElementById('resPercent').textContent = `${percent}%`;
+            document.getElementById('resGrade').textContent = grade;
+            document.getElementById('resTime').textContent = timeStr;
+
+            // تجهيز رسالة الواتساب
+            whatsAppMessage =
+                `🏆 نتيجة الامتحان الشامل على المنهج كامل (100 سؤال - Hamdi Codes)\n` +
+                `━━━━━━━━━━━━━━━━\n` +
+                `👤 اسم الطالب: ${studentName}\n` +
+                `📊 الدرجة: ${score} من ${total}\n` +
+                `📈 النسبة المئوية: ${percent}%\n` +
+                `🏅 التقدير: ${grade}\n` +
+                `⏱️ الوقت المستغرق: ${timeStr}\n` +
+                `❌ عدد الأخطاء: ${mistakes.length}\n` +
+                `📅 التاريخ: ${dateStr}`;
+
+            // عرض مراجعة الأخطاء فقط
+            const mistakesContainer = document.getElementById('mistakesContainer');
+            const mistakesBadge = document.getElementById('mistakesCountBadge');
+
+            if (mistakes.length === 0) {
+                mistakesBadge.className = 'bg-green-100 text-green-800 border border-green-300 font-extrabold text-xs px-3 py-1 rounded-full';
+                mistakesBadge.textContent = '0 أخطاء — الدرجة النهائية!';
+                mistakesContainer.innerHTML = `
+                    <div class="bg-green-50 border-2 border-green-300 rounded-2xl p-8 text-center">
+                        <div class="text-5xl mb-3">🎉🏆</div>
+                        <h4 class="text-2xl font-black text-green-800 mb-2">ألف مبروك! حصلت على 100 من 100</h4>
+                        <p class="text-green-700 font-bold">إجاباتك جميعها صحيحة تماماً بلا أي أخطاء. مستوى رائع ومشرف جداً!</p>
+                    </div>
+                `;
+            } else {
+                mistakesBadge.className = 'bg-red-100 text-red-700 border border-red-200 font-extrabold text-xs px-3 py-1 rounded-full';
+                mistakesBadge.textContent = `عدد الأخطاء: ${mistakes.length}`;
+                mistakesContainer.innerHTML = mistakes.map(m => `
+                    <div class="bg-slate-50 border border-slate-200 border-r-4 border-r-red-500 rounded-2xl p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="bg-red-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">السؤال ${m.num}</span>
+                            <span class="text-xs font-bold text-slate-500">${m.unit} — ${m.lesson}</span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-900 text-sm sm:text-base mb-3">${m.q}</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm font-bold mb-2">
+                            <div class="bg-red-50 text-red-800 border border-red-200 rounded-xl px-3 py-2">
+                                ❌ إجابتك: ${m.userAnswerText}
+                            </div>
+                            <div class="bg-green-50 text-green-800 border border-green-200 rounded-xl px-3 py-2">
+                                ✅ الإجابة الصحيحة: ${m.correctAnswerText}
+                            </div>
+                        </div>
+                        <div class="bg-amber-50 text-amber-900 border border-amber-200 rounded-xl px-3 py-2 text-xs font-bold">
+                            💡 التلميح: ${m.hint}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('examScreen').classList.add('hidden');
+            document.getElementById('examHeaderStats').classList.add('hidden');
+            document.getElementById('progressBarContainer').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // إرسال النتيجة على واتساب أ/ محمد حمدي (01505687418)
+        function sendToWhatsApp() {
+            const url = 'https://wa.me/201505687418?text=' + encodeURIComponent(whatsAppMessage);
+            window.open(url, '_blank');
+        }
+
+        // نسخ الرسالة كخيار احتياطي
+        function copyResultMessage() {
+            try {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = whatsAppMessage;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                tempInput.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast('تم نسخ رسالة النتيجة بنجاح!', '✅');
+            } catch (e) {
+                showToast('تعذر النسخ التلقائي، استخدم زر واتساب مباشرة.', '⚠️');
+            }
+        }
+
+        function showToast(msg, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            document.getElementById('toastIcon').textContent = icon;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
